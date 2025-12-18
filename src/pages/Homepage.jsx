@@ -22,8 +22,8 @@ const Homepage = () => {
               Community chat. Amenity bookings.<br />Local services. in one secure place.
             </p>
             <div className="flex gap-4 justify-center lg:justify-start">
-              <a href="#" className="bg-white text-indigo-700 font-semibold px-5 py-3 rounded-md shadow hover:bg-gray-100">Explore Demo</a>
-              <a href="#" className="border border-white text-white px-5 py-3 rounded-md hover:bg-white hover:text-indigo-700">Get the App</a>
+              <button className="bg-white text-indigo-700 font-semibold px-5 py-3 rounded-md shadow hover:bg-gray-100">Explore Demo</button>
+              <a href="https://app.communityportal.ai/get-started" className="border border-white text-white px-5 py-3 rounded-md hover:bg-white hover:text-indigo-700">Get the App</a>
             </div>
           </div>
 
@@ -47,7 +47,7 @@ const Homepage = () => {
         </div>
 
         <div className="mt-6">
-          <a href="#" className="text-indigo-600 font-medium hover:underline">Join events</a>
+          <a href="https://app.communityportal.ai/get-started" className="text-indigo-600 font-medium hover:underline">Join events</a>
         </div>
       </section>
 

@@ -1,10 +1,8 @@
 import React from 'react';
 import Navbar from '../components/Navbar';
-import { useNavigate } from 'react-router-dom';
 import Footer from '../components/Footer';
 
 const AboutUs = () => {
-    const navigate = useNavigate();
   return (
     <div className="bg-white text-gray-800">
         <Navbar />
