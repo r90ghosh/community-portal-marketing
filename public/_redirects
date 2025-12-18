@@ -1,0 +1,10 @@
+# Redirect app routes to the app subdomain
+/login          https://app.communityportal.ai/login          301
+/get-started    https://app.communityportal.ai/get-started    301
+/signup         https://app.communityportal.ai/get-started    301
+/register       https://app.communityportal.ai/get-started    301
+/home           https://app.communityportal.ai/home           301
+/dashboard      https://app.communityportal.ai/home           301
+
+# SPA fallback - serve index.html for all other routes
+/*    /index.html   200
