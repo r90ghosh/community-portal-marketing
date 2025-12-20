@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Portal - Redirecting...</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .logo {
+      width: 64px;
+      height: 64px;
+      background: #EEF2FF;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .logo svg {
+      width: 32px;
+      height: 32px;
+      color: #4F46E5;
+    }
+    h1 {
+      color: #111827;
+      font-size: 24px;
+      margin-bottom: 12px;
+    }
+    .status {
+      color: #6B7280;
+      font-size: 16px;
+      margin-bottom: 24px;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #E5E7EB;
+      border-top-color: #4F46E5;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .button {
+      display: inline-block;
+      background: #4F46E5;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      transition: background 0.2s;
+    }
+    .button:hover {
+      background: #4338CA;
+    }
+    .error {
+      background: #FEF2F2;
+      color: #DC2626;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .hidden {
+      display: none;
+    }
+    .manual-section {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid #E5E7EB;
+    }
+    .manual-section p {
+      color: #6B7280;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+    </div>
+
+    <div id="loading">
+      <h1>Authentication Successful!</h1>
+      <div class="spinner"></div>
+      <p class="status">Redirecting to app...</p>
+    </div>
+
+    <div id="manual" class="hidden">
+      <h1>Almost Done!</h1>
+      <p class="status">Tap the button below to return to the app</p>
+      <a id="openAppBtn" class="button" href="#">Open Community Portal</a>
+
+      <div class="manual-section">
+        <p>If the button doesn't work, please return to the app manually.</p>
+      </div>
+    </div>
+
+    <div id="error" class="hidden">
+      <h1>Something went wrong</h1>
+      <div class="error" id="errorMessage"></div>
+      <p class="status">Please close this window and try again.</p>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Get tokens from URL hash
+      const hash = window.location.hash.substring(1);
+      const params = new URLSearchParams(hash);
+
+      const accessToken = params.get('access_token');
+      const refreshToken = params.get('refresh_token');
+      const error = params.get('error');
+      const errorDescription = params.get('error_description');
+
+      // Check for errors
+      if (error) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('error').classList.remove('hidden');
+        document.getElementById('errorMessage').textContent = errorDescription || error;
+        return;
+      }
+
+      // Check if we have tokens
+      if (!accessToken) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('error').classList.remove('hidden');
+        document.getElementById('errorMessage').textContent = 'No authentication token received.';
+        return;
+      }
+
+      // Build the deep link URL
+      // For Expo Go, we need to detect the IP or use a stored value
+      // Default to common Expo Go format
+      const tokenParams = new URLSearchParams();
+      tokenParams.set('access_token', accessToken);
+      if (refreshToken) {
+        tokenParams.set('refresh_token', refreshToken);
+      }
+
+      // Try multiple redirect approaches
+      const expoUrls = [
+        // Try stored IP first (from localStorage if available)
+        `exp://192.168.68.115:8081/--/auth/callback#${tokenParams.toString()}`,
+        `exp://10.0.1.81:8081/--/auth/callback#${tokenParams.toString()}`,
+        // Production app scheme
+        `communityportal://auth/callback#${tokenParams.toString()}`
+      ];
+
+      // Store the deep link for manual use
+      const deepLink = expoUrls[0];
+      document.getElementById('openAppBtn').href = deepLink;
+
+      // Try automatic redirect after a short delay
+      setTimeout(function() {
+        // Try to redirect
+        window.location.href = deepLink;
+
+        // If still here after 2 seconds, show manual button
+        setTimeout(function() {
+          document.getElementById('loading').classList.add('hidden');
+          document.getElementById('manual').classList.remove('hidden');
+        }, 2000);
+      }, 500);
+    })();
+  </script>
+</body>
+</html>
